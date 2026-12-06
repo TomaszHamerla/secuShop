@@ -12,19 +12,19 @@ import { SecushopStateService } from '../../services/secushop-state.service';
     <div class="page">
       <div class="page-header">
         <div>
-          <h1>Monitorowane Sklepy i Integracje</h1>
+          <h1>Moje sklepy</h1>
           <p class="subtitle">
-            Lekkie wtyczki i skrypty dla WooCommerce oraz PrestaShop — monitoring 24/7 bez obciążania serwera sklepu.
+            Podłącz swój sklep WooCommerce lub PrestaShop w 2 minuty — bez spowalniania strony.
           </p>
         </div>
         <button class="btn btn-primary" (click)="showAddForm.set(!showAddForm())">
-          {{ showAddForm() ? 'Zamknij formularz' : '+ Podłącz nowy sklep' }}
+          {{ showAddForm() ? 'Zamknij formularz' : '+ Dodaj nowy sklep' }}
         </button>
       </div>
 
       @if (showAddForm()) {
         <form class="card add-form" (ngSubmit)="submitNewStore()">
-          <h2>Podłącz nowy sklep do monitoringu SecuShop</h2>
+          <h2>Podłącz nowy sklep</h2>
           <div class="form-grid">
             <div class="field">
               <label for="storeName">Nazwa sklepu</label>
@@ -39,7 +39,7 @@ import { SecushopStateService } from '../../services/secushop-state.service';
             </div>
 
             <div class="field">
-              <label for="storeDomain">Domena sklepu</label>
+              <label for="storeDomain">Adres strony (domena)</label>
               <input
                 id="storeDomain"
                 type="text"
@@ -51,27 +51,16 @@ import { SecushopStateService } from '../../services/secushop-state.service';
             </div>
 
             <div class="field">
-              <label for="storeEngine">Silnik e-commerce</label>
+              <label for="storeEngine">Platforma sklepu</label>
               <select id="storeEngine" [(ngModel)]="newEngine" name="newEngine">
                 <option value="WooCommerce">WooCommerce (WordPress)</option>
                 <option value="PrestaShop">PrestaShop</option>
               </select>
             </div>
-
-            <div class="field">
-              <label for="partnerAgency">Agencja partnerska (opcjonalnie)</label>
-              <input
-                id="partnerAgency"
-                type="text"
-                placeholder="np. WebCraft Studio"
-                [(ngModel)]="newPartner"
-                name="newPartner"
-              />
-            </div>
           </div>
 
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Dodaj i wygeneruj klucz integracji</button>
+            <button type="submit" class="btn btn-primary">Dodaj sklep do ochrony</button>
             <button type="button" class="btn btn-outline" (click)="showAddForm.set(false)">Anuluj</button>
           </div>
         </form>
@@ -90,7 +79,7 @@ import { SecushopStateService } from '../../services/secushop-state.service';
                     [class.badge-warning]="store.status === 'warning'"
                     [class.badge-critical]="store.status === 'critical'"
                   >
-                    Indeks {{ store.securityScore }}/100
+                    Ocena {{ store.securityScore }}/100
                   </span>
                 </div>
                 <div class="store-domain">{{ store.domain }}</div>
@@ -100,31 +89,17 @@ import { SecushopStateService } from '../../services/secushop-state.service';
 
             <div class="metrics-row">
               <div class="metric">
-                <span>Wersja silnika</span>
-                <strong>{{ store.engineVersion }}</strong>
-              </div>
-              <div class="metric">
-                <span>Certyfikat SSL</span>
+                <span>Certyfikat SSL (kłódka)</span>
                 <strong class="text-success">Aktywny (do {{ store.sslExpiresAt }})</strong>
               </div>
               <div class="metric">
-                <span>Obciążenie CPU</span>
-                <strong>{{ store.serverLoadPercent }}% (Lekki agent)</strong>
-              </div>
-              <div class="metric">
-                <span>Zablokowane boty</span>
-                <strong>{{ store.blockedBots30d }} / 30 dni</strong>
+                <span>Zablokowane ataki botów</span>
+                <strong>{{ store.blockedBots30d }} w tym miesiącu</strong>
               </div>
             </div>
 
-            @if (store.partnerAgency) {
-              <div class="partner-bar">
-                Opieka partnerska (Agencja): <strong>{{ store.partnerAgency }}</strong>
-              </div>
-            }
-
             <div class="integration-box">
-              <div class="integration-label">Klucz wtyczki SecuShop ({{ store.engine }}):</div>
+              <div class="integration-label">Kod połączenia wtyczki ({{ store.engine }}):</div>
               <div class="key-row">
                 <code class="mono">{{ store.integrationKey }}</code>
                 <button class="btn btn-outline btn-sm" (click)="copyKey(store.integrationKey)">Kopiuj</button>
@@ -132,9 +107,9 @@ import { SecushopStateService } from '../../services/secushop-state.service';
             </div>
 
             <div class="store-actions">
-              <span class="last-scan">Ostatni skan: {{ store.lastScanAt }}</span>
+              <span class="last-scan">Ostatnie sprawdzenie: {{ store.lastScanAt }}</span>
               <button class="btn btn-primary btn-sm" (click)="state.markStoreScanned(store.id)">
-                Skanuj teraz
+                Sprawdź teraz
               </button>
             </div>
           </div>
@@ -143,7 +118,7 @@ import { SecushopStateService } from '../../services/secushop-state.service';
     </div>
   `,
   styles: [`
-    .page { display: flex; flex-direction: column; gap: 20px; }
+    .page { display: flex; flex-direction: column; gap: 18px; }
     .page-header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
       h1 { font-size: 24px; font-weight: 700; }
@@ -154,9 +129,7 @@ import { SecushopStateService } from '../../services/secushop-state.service';
       display: flex; flex-direction: column; gap: 16px; border-color: #bfdbfe; background: #f8fbff;
       h2 { font-size: 17px; font-weight: 700; }
     }
-    .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
     .field {
       display: flex; flex-direction: column; gap: 6px;
       label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
@@ -167,9 +140,7 @@ import { SecushopStateService } from '../../services/secushop-state.service';
     }
     .form-actions { display: flex; gap: 10px; }
 
-    .stores-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px;
-    }
+    .stores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
     .store-card { display: flex; flex-direction: column; gap: 14px; }
     .store-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .store-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; h2 { font-size: 17px; font-weight: 700; } }
@@ -190,14 +161,7 @@ import { SecushopStateService } from '../../services/secushop-state.service';
     }
     .text-success { color: var(--success); }
 
-    .partner-bar {
-      font-size: 12px; color: var(--text-secondary); background: #eff6ff;
-      padding: 7px 10px; border-radius: var(--radius-sm);
-    }
-
-    .integration-box {
-      display: flex; flex-direction: column; gap: 6px;
-    }
+    .integration-box { display: flex; flex-direction: column; gap: 6px; }
     .integration-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
     .key-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -220,7 +184,6 @@ export class StoresComponent {
   newName = '';
   newDomain = '';
   newEngine: StoreEngine = 'WooCommerce';
-  newPartner = '';
 
   submitNewStore(): void {
     if (!this.newName.trim() || !this.newDomain.trim()) return;
@@ -228,11 +191,9 @@ export class StoresComponent {
       name: this.newName,
       domain: this.newDomain,
       engine: this.newEngine,
-      partnerAgency: this.newPartner,
     });
     this.newName = '';
     this.newDomain = '';
-    this.newPartner = '';
     this.showAddForm.set(false);
   }
 
@@ -240,6 +201,6 @@ export class StoresComponent {
     if (navigator?.clipboard) {
       navigator.clipboard.writeText(key).catch(() => {});
     }
-    this.state.showToast(`Skopiowano klucz integracji: ${key}`, 'info');
+    this.state.showToast(`Skopiowano kod połączenia: ${key}`, 'info');
   }
 }

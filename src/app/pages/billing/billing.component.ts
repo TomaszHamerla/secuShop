@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { SecushopStateService } from '../../services/secushop-state.service';
 
 @Component({
@@ -10,113 +10,200 @@ import { SecushopStateService } from '../../services/secushop-state.service';
     <div class="page">
       <div class="page-header">
         <div>
-          <h1>Subskrypcja, Zgodność (RODO/NIS2) i Usługi</h1>
+          <h1>Plany, usługi i historia wydatków</h1>
           <p class="subtitle">
-            Hybrydowy model SaaS B2B + doradztwo i usługi incydentalne dopasowane do budżetu MŚP.
+            Zarządzaj swoim pakietem ochrony, zamawiaj usługi jednorazowe i przeglądaj historię płatności.
           </p>
         </div>
-
-        <div class="tier-switch">
-          <button
-            class="tier-btn"
-            [class.active]="state.pricingVariant() === 'mvp'"
-            (click)="state.pricingVariant.set('mvp')"
-          >
-            Wariant MVP (99 / 249 PLN netto)
-          </button>
-          <button
-            class="tier-btn"
-            [class.active]="state.pricingVariant() === 'standard'"
-            (click)="state.pricingVariant.set('standard')"
-          >
-            Wariant Katalogowy (299 / 349 PLN)
-          </button>
-        </div>
       </div>
 
-      <div class="card oc-banner">
-        <div class="oc-main">
-          <span class="badge badge-success">Polisa OC Zawodowego (Professional Indemnity) — Aktywna</span>
-          <h3>Ochrona odpowiedzialności cywilnej i gwarancja zaufania</h3>
-          <p>
-            SecuShop utrzymuje aktywną polisę OC zawodowego (składka {{ state.ocPolicyAnnualPln }} PLN/rok, budżet 1 500–2 500 PLN rocznie),
-            która mityguje ryzyko odpowiedzialności cywilnej za ewentualne przeoczenie podatności oraz buduje zaufanie właścicieli sklepów.
-          </p>
-        </div>
-        <div class="oc-meta">
-          <span>Główny wyzwalacz popytu:</span>
-          <strong>RODO + Dyrektywa NIS2</strong>
-        </div>
+      <div class="tabs-bar">
+        <button
+          class="tab-btn"
+          [class.active]="activeTab() === 'plans'"
+          (click)="activeTab.set('plans')"
+        >
+          Pakiety i różnice (MVP vs Katalogowy)
+        </button>
+        <button
+          class="tab-btn"
+          [class.active]="activeTab() === 'onetime'"
+          (click)="activeTab.set('onetime')"
+        >
+          Usługi jednorazowe i RODO
+        </button>
+        <button
+          class="tab-btn"
+          [class.active]="activeTab() === 'expenses'"
+          (click)="activeTab.set('expenses')"
+        >
+          Historia wydatków ({{ state.invoices().length }})
+        </button>
       </div>
 
-      <div class="plans-grid">
-        <div class="card plan-card" [class.active-plan]="state.currentPlan() === 'basic'">
-          <div class="plan-top">
+      @if (activeTab() === 'plans') {
+        <div class="card diff-card">
+          <div class="diff-head">
             <div>
-              <h2>Pakiet Basic</h2>
-              <p class="plan-sub">Automatyczny monitoring i raporty biznesowe</p>
+              <h2>Czym różni się Wariant MVP od Wariantu Katalogowego?</h2>
+              <p class="section-sub">Wybierz wariant cennika dopasowany do etapu rozwoju Twojego sklepu.</p>
             </div>
-            @if (state.currentPlan() === 'basic') {
-              <span class="badge badge-success">Aktywny plan</span>
-            }
+            <div class="tier-switch">
+              <button
+                class="tier-btn"
+                [class.active]="state.pricingVariant() === 'mvp'"
+                (click)="state.pricingVariant.set('mvp')"
+              >
+                Wariant MVP (Start)
+              </button>
+              <button
+                class="tier-btn"
+                [class.active]="state.pricingVariant() === 'standard'"
+                (click)="state.pricingVariant.set('standard')"
+              >
+                Wariant Katalogowy (Pełny)
+              </button>
+            </div>
           </div>
-          <div class="price">{{ state.basicPricePln() }} PLN <span>netto / mc</span></div>
-          <ul class="features">
-            <li>Cykliczne skanowanie Python/Bash (baza CVE)</li>
-            <li>Warstwa Translation Layer (raporty bez żargonu)</li>
-            <li>Monitoring SSL, słabych haseł i kopii zapasowych</li>
-            <li>Dostęp do modułu RODO / NIS2</li>
-          </ul>
-          <button
-            class="btn"
-            [class.btn-outline]="state.currentPlan() === 'basic'"
-            [class.btn-primary]="state.currentPlan() !== 'basic'"
-            [disabled]="state.currentPlan() === 'basic'"
-            (click)="state.switchPlan('basic')"
-          >
-            {{ state.currentPlan() === 'basic' ? 'Twój obecny pakiet' : 'Wybierz Pakiet Basic' }}
-          </button>
+
+          <div class="diff-grid">
+            <div class="diff-box" [class.selected]="state.pricingVariant() === 'mvp'">
+              <span class="badge badge-info">WARIANT MVP — DLA MIKROFIRM</span>
+              <strong>99 PLN (Basic) / 249 PLN (Pro) netto</strong>
+              <p>Niższa cena na start: automatyczne skanowanie co 12h, 1 sklep w cenie, audyt przed startem od 1 000 PLN netto.</p>
+            </div>
+            <div class="diff-box" [class.selected]="state.pricingVariant() === 'standard'">
+              <span class="badge badge-success">WARIANT KATALOGOWY — PEŁNA SKALA</span>
+              <strong>299 PLN (Basic) / 349 PLN (Pro) netto</strong>
+              <p>Pełny pakiet biznesowy: monitoring ciągły co 1h, obsługa do 3 sklepów, priorytetowa kolejka wsparcia oraz audyt od 2 999 PLN.</p>
+            </div>
+          </div>
         </div>
 
-        <div class="card plan-card" [class.active-plan]="state.currentPlan() === 'pro'">
-          <div class="plan-top">
-            <div>
-              <h2>Pakiet Pro</h2>
-              <p class="plan-sub">Monitoring 24/7 + 3h wsparcia technicznego specjalisty</p>
+        <div class="plans-grid">
+          <div class="card plan-card" [class.active-plan]="state.currentPlan() === 'basic'">
+            <div class="plan-top">
+              <div>
+                <h2>Pakiet Basic</h2>
+                <p class="plan-sub">Automatyczna ochrona i proste raporty</p>
+              </div>
+              @if (state.currentPlan() === 'basic') {
+                <span class="badge badge-success">Twój plan</span>
+              }
             </div>
-            @if (state.currentPlan() === 'pro') {
-              <span class="badge badge-success">Aktywny plan</span>
-            } @else {
-              <span class="badge badge-info">Polecany</span>
-            }
+            <div class="price">{{ state.basicPricePln() }} PLN <span>netto / mc</span></div>
+            <ul class="features">
+              <li>Automatyczne sprawdzanie bezpieczeństwa sklepu</li>
+              <li>Raporty w prostym języku (bez technicznego żargonu)</li>
+              <li>Monitoring certyfikatu SSL i słabych haseł</li>
+              <li>Checklista zgodności RODO / NIS2</li>
+            </ul>
+            <button
+              class="btn"
+              [class.btn-outline]="state.currentPlan() === 'basic'"
+              [class.btn-primary]="state.currentPlan() !== 'basic'"
+              [disabled]="state.currentPlan() === 'basic'"
+              (click)="state.switchPlan('basic')"
+            >
+              {{ state.currentPlan() === 'basic' ? 'Twój obecny pakiet' : 'Wybierz Pakiet Basic' }}
+            </button>
           </div>
-          <div class="price">{{ state.proPricePln() }} PLN <span>netto / mc</span></div>
-          <ul class="features">
-            <li>Wszystko z Pakietu Basic</li>
-            <li><strong>3 godziny prac technicznych specjalisty / mc</strong> (pozostało: {{ state.remainingProHours() }}h)</li>
-            <li>Priorytetowe aktualizacje wtyczek WooCommerce / PrestaShop</li>
-            <li>Niższy koszt interwencji Pogotowia Ratunkowego</li>
-          </ul>
-          <button
-            class="btn"
-            [class.btn-outline]="state.currentPlan() === 'pro'"
-            [class.btn-primary]="state.currentPlan() !== 'pro'"
-            [disabled]="state.currentPlan() === 'pro'"
-            (click)="state.switchPlan('pro')"
-          >
-            {{ state.currentPlan() === 'pro' ? 'Twój obecny pakiet' : 'Przejdź na Pakiet Pro' }}
-          </button>
-        </div>
-      </div>
 
-      <div class="two-col">
+          <div class="card plan-card" [class.active-plan]="state.currentPlan() === 'pro'">
+            <div class="plan-top">
+              <div>
+                <h2>Pakiet Pro</h2>
+                <p class="plan-sub">Pełna ochrona + 3h pracy naszego eksperta</p>
+              </div>
+              @if (state.currentPlan() === 'pro') {
+                <span class="badge badge-success">Twój plan</span>
+              } @else {
+                <span class="badge badge-info">Najczęściej wybierany</span>
+              }
+            </div>
+            <div class="price">{{ state.proPricePln() }} PLN <span>netto / mc</span></div>
+            <ul class="features">
+              <li>Wszystko z Pakietu Basic</li>
+              <li><strong>3 godziny wsparcia specjalisty w miesiącu</strong> (pozostało: {{ state.remainingProHours() }}h)</li>
+              <li>Zlecanie napraw jednym kliknięciem z raportu</li>
+              <li>Zniżka na pilne interwencje Pogotowia Ratunkowego</li>
+            </ul>
+            <button
+              class="btn"
+              [class.btn-outline]="state.currentPlan() === 'pro'"
+              [class.btn-primary]="state.currentPlan() !== 'pro'"
+              [disabled]="state.currentPlan() === 'pro'"
+              (click)="state.switchPlan('pro')"
+            >
+              {{ state.currentPlan() === 'pro' ? 'Twój obecny pakiet' : 'Przejdź na Pakiet Pro' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="card oc-banner">
+          <span class="badge badge-success">Gwarancja bezpieczeństwa</span>
+          <span>
+            SecuShop posiada aktywną <strong>polisę OC zawodowego</strong> (1 500–2 500 PLN/rok) chroniącą Twój sklep w ramach świadczonych usług.
+          </span>
+        </div>
+      }
+
+      @if (activeTab() === 'onetime') {
+        <div class="promo-services-grid">
+          <div class="card promo-card promo-primary">
+            <div class="promo-top">
+              <span class="badge badge-info">NAJCZĘSTSZY WYBÓR PRZED STARTEM</span>
+              <h3>Audyt bezpieczeństwa przed startem sklepu</h3>
+              <p>
+                Sprawdzamy Twój sklep przed uruchomieniem reklam i sprzedaży: płatności, RODO, uprawnienia i podatności.
+                Otrzymujesz gotowy raport i potwierdzenie gotowości.
+              </p>
+            </div>
+            <div class="promo-foot">
+              <div>
+                <span class="price-note">Jednorazowo</span>
+                <div class="promo-price">od {{ state.auditPricePln() | number }} PLN netto</div>
+              </div>
+              <button
+                class="btn btn-primary btn-lg"
+                (click)="orderAndShowHistory('Audyt bezpieczeństwa przed startem', state.auditPricePln())"
+              >
+                Zamów audyt teraz
+              </button>
+            </div>
+          </div>
+
+          <div class="card promo-card promo-urgent">
+            <div class="promo-top">
+              <span class="badge badge-critical">INTERWENCJA W 15 MINUT</span>
+              <h3>Jednorazowe Pogotowie Ratunkowe</h3>
+              <p>
+                Sklep został zainfekowany, przekierowuje klientów lub przestał działać?
+                Nasz ekspert natychmiast usuwa złośliwy kod i przywraca sprzedaż bez abonamentu długoterminowego.
+              </p>
+            </div>
+            <div class="promo-foot">
+              <div>
+                <span class="price-note">Płatne po usunięciu ataku</span>
+                <div class="promo-price">od 890 PLN netto</div>
+              </div>
+              <button
+                class="btn btn-danger btn-lg"
+                (click)="orderAndShowHistory('Jednorazowe Pogotowie Ratunkowe', 890)"
+              >
+                Zamów pilną pomoc
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="card">
           <div class="section-head">
             <div>
-              <h2>Checklista Zgodności RODO i Dyrektywy NIS2</h2>
-              <p class="section-sub">Aktualna gotowość Twojej firmy: {{ state.compliancePercent() }}%</p>
+              <h2>Twoja gotowość prawna: RODO i NIS2</h2>
+              <p class="section-sub">Zaznacz wykonane kroki, aby utrzymać pełną zgodność sklepu.</p>
             </div>
-            <span class="badge badge-info">{{ state.compliancePercent() }}%</span>
+            <span class="badge badge-info">Gotowość: {{ state.compliancePercent() }}%</span>
           </div>
 
           <div class="compliance-list">
@@ -138,89 +225,90 @@ import { SecushopStateService } from '../../services/secushop-state.service';
             }
           </div>
         </div>
+      }
 
-        <div class="card services-card">
-          <h2>Usługi jednorazowe (Na żądanie)</h2>
-          <p class="section-sub">Zamów dodatkowe wsparcie przed startem sklepu lub w sytuacji kryzysowej.</p>
-
-          <div class="service-box">
-            <div>
-              <h3>Audyt bezpieczeństwa przed startem</h3>
-              <p>Kompleksowy przegląd konfiguracji, uprawnień, bramki płatności i RODO przed uruchomieniem sprzedaży.</p>
-            </div>
-            <div class="service-foot">
-              <strong>od {{ state.auditPricePln() | number }} PLN netto</strong>
-              <button
-                class="btn btn-outline"
-                (click)="state.orderOneTimeService('Audyt bezpieczeństwa przed startem', state.auditPricePln())"
-              >
-                Zamów audyt
-              </button>
-            </div>
+      @if (activeTab() === 'expenses') {
+        <div class="expense-kpis">
+          <div class="card exp-kpi">
+            <span>Łączne wydatki (historia)</span>
+            <strong>{{ totalSpentPln() | number }} PLN netto</strong>
           </div>
-
-          <div class="service-box">
-            <div>
-              <h3>Jednorazowe Pogotowie Ratunkowe</h3>
-              <p>Natychmiastowe odwirusowanie sklepu po ataku ransomware/malware i zabezpieczenie luki.</p>
-            </div>
-            <div class="service-foot">
-              <strong>od 890 PLN netto</strong>
-              <button
-                class="btn btn-danger"
-                (click)="state.orderOneTimeService('Jednorazowe Pogotowie Ratunkowe', 890)"
-              >
-                Zamów interwencję
-              </button>
-            </div>
+          <div class="card exp-kpi">
+            <span>Liczba dokumentów / zamówień</span>
+            <strong>{{ state.invoices().length }}</strong>
+          </div>
+          <div class="card exp-kpi">
+            <span>Aktywny abonament</span>
+            <strong>{{ state.currentPlan() === 'pro' ? 'Pakiet Pro' : 'Pakiet Basic' }}</strong>
           </div>
         </div>
-      </div>
 
-      <div class="card">
-        <h2>Historia faktur i rozliczeń B2B</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Numer faktury</th>
-                <th>Data</th>
-                <th>Opis usługi</th>
-                <th>Kwota netto</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (inv of state.invoices(); track inv.id) {
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>Historia Twoich wydatków i faktur</h2>
+              <p class="section-sub">Wszystkie opłaty abonamentowe oraz zamówienia usług jednorazowych w jednym miejscu.</p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
                 <tr>
-                  <td class="mono">{{ inv.number }}</td>
-                  <td>{{ inv.date }}</td>
-                  <td>{{ inv.description }}</td>
-                  <td><strong>{{ inv.amountNetPln }} PLN</strong></td>
-                  <td>
-                    <span
-                      class="badge"
-                      [class.badge-success]="inv.status === 'Opłacona'"
-                      [class.badge-warning]="inv.status === 'Oczekuje'"
-                    >
-                      {{ inv.status }}
-                    </span>
-                  </td>
+                  <th>Numer dokumentu</th>
+                  <th>Data</th>
+                  <th>Usługa / Pakiet</th>
+                  <th>Kwota netto</th>
+                  <th>Status</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (inv of state.invoices(); track inv.id) {
+                  <tr>
+                    <td class="mono">{{ inv.number }}</td>
+                    <td>{{ inv.date }}</td>
+                    <td>{{ inv.description }}</td>
+                    <td><strong>{{ inv.amountNetPln | number }} PLN</strong></td>
+                    <td>
+                      <span
+                        class="badge"
+                        [class.badge-success]="inv.status === 'Opłacona'"
+                        [class.badge-warning]="inv.status === 'Oczekuje'"
+                      >
+                        {{ inv.status }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      }
     </div>
   `,
   styles: [`
-    .page { display: flex; flex-direction: column; gap: 20px; }
-    .page-header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
-      h1 { font-size: 24px; font-weight: 700; }
-    }
+    .page { display: flex; flex-direction: column; gap: 18px; }
+    .page-header h1 { font-size: 24px; font-weight: 700; }
     .subtitle { color: var(--text-secondary); margin-top: 4px; font-size: 14px; }
+
+    .tabs-bar {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      border-bottom: 2px solid var(--border-color); padding-bottom: 10px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border-color); background: #fff; padding: 9px 16px;
+      border-radius: var(--radius-md); font-size: 14px; font-weight: 600; color: var(--text-secondary);
+      cursor: pointer; transition: all 0.15s ease;
+      &.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    }
+
+    .diff-card { display: flex; flex-direction: column; gap: 14px; }
+    .diff-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      h2 { font-size: 17px; font-weight: 700; }
+    }
+    .section-sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
     .tier-switch {
       display: inline-flex; background: #e2e8f0; padding: 4px; border-radius: var(--radius-md); gap: 4px; flex-wrap: wrap;
     }
@@ -229,74 +317,70 @@ import { SecushopStateService } from '../../services/secushop-state.service';
       font-size: 12px; font-weight: 600; color: var(--text-secondary); cursor: pointer;
       &.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-sm); }
     }
-    .oc-banner {
-      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-      background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%); border-color: #a7f3d0;
-    }
-    .oc-main {
-      flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 6px;
-      h3 { font-size: 16px; font-weight: 700; color: #065f46; }
-      p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
-    }
-    .oc-meta {
-      background: #ffffff; border: 1px solid #a7f3d0; border-radius: var(--radius-md);
-      padding: 10px 14px; display: flex; flex-direction: column; gap: 2px;
-      span { font-size: 11px; color: var(--text-muted); }
-      strong { font-size: 14px; color: #065f46; }
+    .diff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .diff-box {
+      border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px;
+      display: flex; flex-direction: column; gap: 6px; background: #fafafa;
+      strong { font-size: 15px; }
+      p { font-size: 13px; color: var(--text-secondary); line-height: 1.45; }
+      &.selected { border-color: var(--primary); background: #f8fbff; }
     }
 
-    .plans-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;
-    }
+    .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
     .plan-card {
       display: flex; flex-direction: column; gap: 14px;
       &.active-plan { border: 2px solid var(--primary); background: #f8fbff; }
     }
-    .plan-top {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
-      h2 { font-size: 19px; font-weight: 700; }
-    }
+    .plan-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; h2 { font-size: 19px; font-weight: 700; } }
     .plan-sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
-    .price {
-      font-size: 30px; font-weight: 800; color: var(--text-primary);
-      span { font-size: 14px; font-weight: 500; color: var(--text-muted); }
-    }
+    .price { font-size: 30px; font-weight: 800; span { font-size: 14px; font-weight: 500; color: var(--text-muted); } }
     .features {
       margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px;
       font-size: 14px; color: var(--text-secondary); flex: 1;
     }
 
-    .two-col {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px;
+    .oc-banner {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: #ecfdf5; border-color: #a7f3d0; font-size: 13px; color: #065f46;
     }
+
+    .promo-services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .promo-card {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      h3 { font-size: 19px; font-weight: 700; margin-top: 8px; }
+      p { font-size: 14px; color: var(--text-secondary); line-height: 1.5; margin-top: 6px; }
+    }
+    .promo-primary { border: 2px solid #93c5fd; background: linear-gradient(135deg, #eff6ff 0%, #fff 100%); }
+    .promo-urgent { border: 2px solid #fca5a5; background: linear-gradient(135deg, #fef2f2 0%, #fff 100%); }
+    .promo-foot {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding-top: 12px; border-top: 1px solid var(--border-color);
+    }
+    .price-note { font-size: 11px; color: var(--text-muted); display: block; }
+    .promo-price { font-size: 22px; font-weight: 800; }
+    .btn-lg { padding: 11px 18px; font-size: 14px; }
+
     .section-head {
       display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px;
       h2 { font-size: 17px; font-weight: 700; }
     }
-    .section-sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
-
-    .compliance-list { display: flex; flex-direction: column; gap: 12px; }
+    .compliance-list { display: flex; flex-direction: column; gap: 10px; }
     .comp-item {
       display: flex; align-items: flex-start; gap: 10px; padding: 12px;
       border: 1px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer;
       input { margin-top: 4px; width: 16px; height: 16px; }
     }
-    .comp-body {
-      display: flex; flex-direction: column; gap: 4px;
-      p { font-size: 13px; color: var(--text-secondary); }
-    }
+    .comp-body { display: flex; flex-direction: column; gap: 4px; p { font-size: 13px; color: var(--text-secondary); } }
     .comp-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; strong { font-size: 14px; } }
 
-    .services-card { display: flex; flex-direction: column; gap: 14px; h2 { font-size: 17px; font-weight: 700; } }
-    .service-box {
-      border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px;
-      display: flex; flex-direction: column; gap: 12px;
-      h3 { font-size: 15px; font-weight: 700; }
-      p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.45; }
+    .expense-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .exp-kpi {
+      display: flex; flex-direction: column; gap: 4px;
+      span { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+      strong { font-size: 22px; font-weight: 800; }
     }
-    .service-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 
-    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-color); }
     th { font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
@@ -304,4 +388,14 @@ import { SecushopStateService } from '../../services/secushop-state.service';
 })
 export class BillingComponent {
   readonly state = inject(SecushopStateService);
+  readonly activeTab = signal<'plans' | 'onetime' | 'expenses'>('plans');
+
+  readonly totalSpentPln = computed(() =>
+    this.state.invoices().reduce((acc, inv) => acc + inv.amountNetPln, 0)
+  );
+
+  orderAndShowHistory(name: string, price: number): void {
+    this.state.orderOneTimeService(name, price);
+    this.activeTab.set('expenses');
+  }
 }

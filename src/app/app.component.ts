@@ -15,7 +15,7 @@ import { SecushopStateService } from './services/secushop-state.service';
           <div class="brand-logo" aria-hidden="true">S</div>
           <div>
             <div class="brand-name">SecuShop</div>
-            <div class="brand-tag">SaaS Security MŚP</div>
+            <div class="brand-tag">Ochrona Twojego Sklepu</div>
           </div>
         </div>
 
@@ -24,28 +24,25 @@ import { SecushopStateService } from './services/secushop-state.service';
             <span>Pulpit</span>
           </a>
           <a routerLink="/reports" routerLinkActive="active" class="nav-link">
-            <span>Raporty (Translation Layer)</span>
+            <span>Raporty zagrożeń</span>
             @if (state.activeThreatsCount() > 0) {
               <span class="nav-count">{{ state.activeThreatsCount() }}</span>
             }
           </a>
           <a routerLink="/stores" routerLinkActive="active" class="nav-link">
-            <span>Sklepy i Integracje</span>
+            <span>Moje sklepy</span>
           </a>
           <a routerLink="/incident-response" routerLinkActive="active" class="nav-link nav-emergency">
             <span>Pogotowie Ratunkowe</span>
           </a>
           <a routerLink="/billing" routerLinkActive="active" class="nav-link">
-            <span>Subskrypcja i RODO/NIS2</span>
-          </a>
-          <a routerLink="/partners" routerLinkActive="active" class="nav-link">
-            <span>MRR, BEP i Partnerzy B2B2B</span>
+            <span>Plany i wydatki</span>
           </a>
         </nav>
 
         <div class="sidebar-footer">
           <div class="plan-pill">
-            <span>Aktywny plan:</span>
+            <span>Twój pakiet:</span>
             <strong>
               {{
                 state.currentPlan() === 'pro'
@@ -56,7 +53,7 @@ import { SecushopStateService } from './services/secushop-state.service';
           </div>
           <div class="vps-status">
             <span class="dot"></span>
-            Skanery VPS: Online (24/7)
+            Ochrona sklepu: Aktywna 24/7
           </div>
         </div>
       </aside>

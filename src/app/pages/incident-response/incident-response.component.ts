@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IncidentTicket } from '../../models/secushop.models';
 import { SecushopStateService } from '../../services/secushop-state.service';
@@ -12,68 +12,87 @@ import { SecushopStateService } from '../../services/secushop-state.service';
     <div class="page">
       <div class="page-header">
         <div>
-          <h1>Pogotowie Ratunkowe (Incident Response)</h1>
+          <h1>Pogotowie Ratunkowe</h1>
           <p class="subtitle">
-            Szybkie reagowanie na włamania, infekcje malware, ransomware oraz masowe ataki botów.
+            Pilna pomoc naszego zespołu w razie włamania, wirusów lub zablokowania sklepu.
           </p>
         </div>
         <div class="sla-pill">
-          Dyżur eksperta: <strong>Adrian Kacorzyk</strong> • Czas reakcji SLA: <strong>15 min</strong>
+          Dyżur 24/7: <strong>Adrian Kacorzyk</strong> • Czas reakcji: <strong>15 min</strong>
         </div>
       </div>
 
-      <div class="ir-layout">
+      <div class="tabs-bar">
+        <button
+          class="tab-btn"
+          [class.active]="activeTab() === 'new'"
+          (click)="activeTab.set('new')"
+        >
+          Zgłoś nowy incydent
+        </button>
+        <button
+          class="tab-btn"
+          [class.active]="activeTab() === 'list'"
+          (click)="activeTab.set('list')"
+        >
+          Moje zgłoszenia ({{ state.incidents().length }})
+        </button>
+      </div>
+
+      @if (activeTab() === 'new') {
         <form class="card ir-form" (ngSubmit)="submit()">
-          <h2>Zgłoś incydent bezpieczeństwa</h2>
+          <h2>Opisz problem — zajmiemy się resztą</h2>
           <p class="form-desc">
-            Zauważyłeś dziwne przekierowania, zmianę cen, brak dostępu do panelu lub ostrzeżenie przeglądarki?
-            Wyślij zgłoszenie — nasz zespół natychmiast rozpocznie odwirusowanie.
+            Zauważyłeś dziwne przekierowania, zmianę cen lub brak dostępu do sklepu? Wyślij zgłoszenie w 30 sekund.
           </p>
 
-          <div class="field">
-            <label for="incStore">Sklep objęty incydentem</label>
-            <select id="incStore" [(ngModel)]="storeId" name="storeId" required>
-              @for (s of state.stores(); track s.id) {
-                <option [value]="s.id">{{ s.name }} ({{ s.domain }})</option>
-              }
-            </select>
+          <div class="form-grid">
+            <div class="field">
+              <label for="incStore">Którego sklepu dotyczy problem?</label>
+              <select id="incStore" [(ngModel)]="storeId" name="storeId" required>
+                @for (s of state.stores(); track s.id) {
+                  <option [value]="s.id">{{ s.name }} ({{ s.domain }})</option>
+                }
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="incType">Co się dzieje?</label>
+              <select id="incType" [(ngModel)]="type" name="type">
+                <option value="Włamanie / Zmiana cen">Włamanie / Zmiana cen produktów</option>
+                <option value="Malware / Przekierowania">Wirus / Przekierowania klientów</option>
+                <option value="Ransomware">Zablokowane pliki (Ransomware)</option>
+                <option value="Atak botów / DDoS">Sklep bardzo wolno działa (Atak botów)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="incPriority">Jak pilna jest sprawa?</label>
+              <select id="incPriority" [(ngModel)]="priority" name="priority">
+                <option value="Krytyczny (SLA 15 min)">Bardzo pilne — sklep nie sprzedaje (15 min)</option>
+                <option value="Wysoki (SLA 2h)">Pilne — podejrzane zachowanie (2h)</option>
+              </select>
+            </div>
           </div>
 
           <div class="field">
-            <label for="incType">Rodzaj zdarzenia</label>
-            <select id="incType" [(ngModel)]="type" name="type">
-              <option value="Włamanie / Zmiana cen">Włamanie / Zmiana cen</option>
-              <option value="Malware / Przekierowania">Malware / Przekierowania</option>
-              <option value="Ransomware">Ransomware / Zaszyfrowane pliki</option>
-              <option value="Atak botów / DDoS">Atak botów / Przeciążenie koszyka</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="incPriority">Tryb interwencji</label>
-            <select id="incPriority" [(ngModel)]="priority" name="priority">
-              <option value="Krytyczny (SLA 15 min)">Krytyczny — sklep nie działa (SLA 15 min)</option>
-              <option value="Wysoki (SLA 2h)">Wysoki — podejrzana aktywność (SLA 2h)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="incDesc">Opis sytuacji (własnymi słowami)</label>
+            <label for="incDesc">Krótki opis własnymi słowami</label>
             <textarea
               id="incDesc"
               rows="4"
               required
-              placeholder="Opisz krótko, co się dzieje w sklepie..."
+              placeholder="Np. Klienci zgłaszają, że po kliknięciu w produkt otwiera się obca strona..."
               [(ngModel)]="description"
               name="description"
             ></textarea>
           </div>
 
-          <button type="submit" class="btn btn-danger">Wyślij alarm do Pogotowia Ratunkowego</button>
+          <button type="submit" class="btn btn-danger">Wyślij pilne zgłoszenie do eksperta</button>
         </form>
+      }
 
+      @if (activeTab() === 'list') {
         <div class="tickets-col">
-          <h2>Historia i aktywne interwencje</h2>
           @for (ticket of state.incidents(); track ticket.id) {
             <div class="card ticket-card">
               <div class="ticket-head">
@@ -93,9 +112,9 @@ import { SecushopStateService } from '../../services/secushop-state.service';
               <div class="ticket-meta">
                 <span>Zgłoszono: {{ ticket.createdAt }}</span>
                 <span>•</span>
-                <span>Priorytet: {{ ticket.priority }}</span>
+                <span>{{ ticket.priority }}</span>
                 <span>•</span>
-                <span>Prowadzący: <strong>{{ ticket.assignedSpecialist }}</strong></span>
+                <span>Opiekun: <strong>{{ ticket.assignedSpecialist }}</strong></span>
               </div>
 
               <p class="ticket-desc">{{ ticket.description }}</p>
@@ -112,11 +131,11 @@ import { SecushopStateService } from '../../services/secushop-state.service';
             </div>
           }
         </div>
-      </div>
+      }
     </div>
   `,
   styles: [`
-    .page { display: flex; flex-direction: column; gap: 20px; }
+    .page { display: flex; flex-direction: column; gap: 18px; }
     .page-header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
       h1 { font-size: 24px; font-weight: 700; }
@@ -127,18 +146,18 @@ import { SecushopStateService } from '../../services/secushop-state.service';
       padding: 8px 14px; border-radius: var(--radius-md); font-size: 13px;
     }
 
-    .ir-layout {
-      display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.5fr); gap: 20px; align-items: start;
+    .tabs-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px;
     }
-    @media (max-width: 960px) {
-      .ir-layout { grid-template-columns: 1fr; }
+    .tab-btn {
+      border: 1px solid var(--border-color); background: #fff; padding: 9px 16px;
+      border-radius: var(--radius-md); font-size: 14px; font-weight: 600; color: var(--text-secondary); cursor: pointer;
+      &.active { background: var(--danger); color: #fff; border-color: var(--danger); }
     }
 
-    .ir-form {
-      display: flex; flex-direction: column; gap: 14px;
-      h2 { font-size: 18px; font-weight: 700; }
-    }
+    .ir-form { display: flex; flex-direction: column; gap: 14px; h2 { font-size: 18px; font-weight: 700; } }
     .form-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .field {
       display: flex; flex-direction: column; gap: 6px;
       label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
@@ -148,10 +167,7 @@ import { SecushopStateService } from '../../services/secushop-state.service';
       }
     }
 
-    .tickets-col {
-      display: flex; flex-direction: column; gap: 14px;
-      h2 { font-size: 18px; font-weight: 700; }
-    }
+    .tickets-col { display: flex; flex-direction: column; gap: 14px; }
     .ticket-card { display: flex; flex-direction: column; gap: 12px; }
     .ticket-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .ticket-id { font-size: 12px; color: var(--text-muted); }
@@ -159,22 +175,16 @@ import { SecushopStateService } from '../../services/secushop-state.service';
     .ticket-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--text-muted); }
     .ticket-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
 
-    .timeline {
-      display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-color);
-    }
-    .tl-step {
-      display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-muted);
-      &.done { color: var(--text-primary); }
-    }
-    .tl-dot {
-      width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; flex-shrink: 0;
-    }
+    .timeline { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+    .tl-step { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-muted); &.done { color: var(--text-primary); } }
+    .tl-dot { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; flex-shrink: 0; }
     .tl-step.done .tl-dot { background: var(--success); }
     .tl-time { font-weight: 600; min-width: 64px; font-size: 12px; }
   `],
 })
 export class IncidentResponseComponent {
   readonly state = inject(SecushopStateService);
+  readonly activeTab = signal<'new' | 'list'>('new');
 
   storeId = this.state.stores()[0]?.id ?? '';
   type: IncidentTicket['type'] = 'Malware / Przekierowania';
@@ -190,5 +200,6 @@ export class IncidentResponseComponent {
       description: this.description.trim(),
     });
     this.description = '';
+    this.activeTab.set('list');
   }
 }
